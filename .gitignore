@@ -49,3 +49,25 @@ output/*.csv
 !audio_converted/.gitkeep
 !output/.gitkeep
 
+# Local environments, caches and credentials
+/3.14/
+.mplconfig/
+.pytest_cache/
+.ipynb_checkpoints/
+.env.*
+!.env.example
+Thumbs.db
+
+# Raw corpus, private annotations and intermediate audio
+/data/raw/audio_16k/
+/data/raw/laughter_only/
+/data/raw/annotations/
+/data/processed/
+/data/interim/files.csv
+/audio_input/*
+!/audio_input/.gitkeep
+/outputs/audio_converted/
+/outputs/logs/
+
+# New inference runs stay separate from the named paper runs
+/outputs/classification/[0-9]*_[0-9]*.csv

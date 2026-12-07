@@ -1,0 +1,3 @@
+model,n_files,n_unstable,median_certainty_stable,median_certainty_unstable,prop_unstable_certainty_lt_0_96,prop_unstable_certainty_lt_0_98,prop_unstable_certainty_lt_0_99
+gemini-2.5-pro,131,29,0.9999059368147988,0.9990003589292544,0.0,0.034482758620689655,0.13793103448275862
+gpt-audio,131,12,0.999660898092828,0.9999915511237862,0.0,0.0,0.08333333333333333

@@ -1,200 +1,211 @@
-# Gelos 🎭
+# Gelos
 
-**Gelos** (Altgriechisch: γέλως, "Lachen") ist eine Python-Pipeline zur Klassifizierung von Lachern in Audiodateien mithilfe der GPT-4o-Audio-API von OpenAI.
+*[Gelos](https://www.theoi.com/Daimon/Gelos.html) (Ancient Greek Γέλως, “laughter”) is the divine personification of laughter in Greek mythology.*
 
-## Überblick
+Gelos is the companion repository for *Reading Between the Laughs: A Human-Referenced Audio Evaluation of MLLMs for Social Robotics* by **Sahan Hatemo, Dr. Katharina Kühne, and Prof. Dr. Oliver Bendel** (ICSR + Art 2026).
 
-Diese Pipeline analysiert MP3-Audiodateien mit Lachern und klassifiziert sie automatisch in drei Kategorien:
+How closely do six multimodal large language models agree with listeners about whether laughter sounds authentic? Listeners rated 200 clips, and 131 met the study’s agreement threshold. This repository contains the [131 evaluation clips and their reference labels](outputs/classify_input/), [model predictions](outputs/classification/), and [analysis code](outputs/analysis/analysis_pipeline.ipynb).
 
-- **Natürlich**: Echtes, spontanes Lachen einer realen Person
-- **Geschauspielert**: Gespieltes oder inszeniertes Lachen (z.B. für Film, Theater oder Comedy)
-- **Synthetisch**: Künstlich generiertes oder stark bearbeitetes Lachen (z.B. durch KI oder digitale Bearbeitung)
+[Chapter DOI](https://doi.org/10.1007/978-981-92-6788-0_36) · [Cite the paper](#citation)
 
-## Features
+## Quick start
 
-✨ **Automatische Batch-Verarbeitung** von MP3-Dateien  
-🔄 **Audio-Konvertierung** zu mono, 16 kHz WAV-Format  
-🤖 **KI-gestützte Analyse** mit GPT-4o-Audio-API  
-📊 **CSV-Export** mit Klassifizierung und Confidence-Scores  
-🔐 **Sichere API-Key-Verwaltung** über .env-Datei  
+To reproduce the main model comparison, run these commands from the repository root. The notebook uses the saved predictions and listener labels, so the analysis runs offline after setup.
 
-## Installation
-
-### Voraussetzungen
-
-- Python 3.8 oder höher
-- OpenAI API-Key ([hier erhalten](https://platform.openai.com/api-keys))
-- FFmpeg (für PyDub Audio-Konvertierung)
-
-#### FFmpeg Installation
-
-**macOS** (mit Homebrew):
 ```bash
-brew install ffmpeg
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install numpy pandas matplotlib seaborn ipykernel nbconvert
+make analysis
 ```
 
-**Ubuntu/Debian**:
-```bash
-sudo apt-get update
-sudo apt-get install ffmpeg
-```
+Five models produced valid predictions for all 131 clips and `gpt-audio-mini` produced 28. The Holm-adjusted *p*-value for `gpt-4o-audio-preview` rounds to **0.043**. The notebook also reproduces Table 6 by applying the Holm correction to all 60 saved acoustic tests before selecting the pitch results.
 
-**Windows**:
-Laden Sie FFmpeg von [ffmpeg.org](https://ffmpeg.org/download.html) herunter und fügen Sie es zu Ihrem PATH hinzu.
-
-### Setup
-
-1. **Repository klonen oder herunterladen**
-
-2. **Virtuelle Umgebung erstellen** (empfohlen):
-```bash
-python -m venv .venv
-source .venv/bin/activate  # macOS/Linux
-# oder
-.venv\Scripts\activate     # Windows
-```
-
-3. **Abhängigkeiten installieren**:
-```bash
-pip install -r requirements.txt
-```
-
-4. **API-Key konfigurieren**:
-```bash
-cp .env.example .env
-```
-
-Öffnen Sie die `.env`-Datei und fügen Sie Ihren OpenAI API-Key ein:
-```
-OPENAI_API_KEY=sk-your-actual-api-key-here
-```
-
-## Verwendung
-
-### Grundlegende Verwendung
-
-1. **Legen Sie Ihre MP3-Dateien** in den Ordner `audio_input/`
-   - Der Ordner wird automatisch erstellt, falls er nicht existiert
-
-2. **Führen Sie das Skript aus**:
-```bash
-python classify_laughter.py
-```
-
-3. **Ergebnisse finden Sie**:
-   - CSV-Datei im Ordner `output/` mit Zeitstempel
-   - Konvertierte WAV-Dateien im Ordner `audio_converted/`
-
-### Ausgabe
-
-Die CSV-Datei enthält folgende Spalten:
-
-| Spalte | Beschreibung |
-|--------|--------------|
-| `dateiname` | Name der ursprünglichen MP3-Datei |
-| `kategorie` | Klassifizierung (natürlich, geschauspielert, synthetisch) |
-| `confidence` | Confidence-Score (0.0 - 1.0) |
-| `erklaerung` | Kurze Begründung der KI für die Klassifizierung |
-| `verarbeitet_am` | Zeitstempel der Verarbeitung |
-
-### Beispiel-Ausgabe
-
-```
-╔═══════════════════════════════════════════════════════════╗
-║                    GELOS                                  ║
-║         Lacher-Klassifizierungs-Pipeline                 ║
-║              mit GPT-4o-Audio-API                         ║
-╚═══════════════════════════════════════════════════════════╝
-
-============================================================
-Gefunden: 3 MP3-Datei(en)
-============================================================
-
-[1/3] Verarbeite: lachen_1.mp3
-------------------------------------------------------------
-Konvertiere: lachen_1.mp3
-  → Konvertiert zu: lachen_1.wav
-Analysiere: lachen_1.wav
-  → Klassifizierung: natürlich (Confidence: 0.92)
-✓ Erfolgreich verarbeitet
-
-[2/3] Verarbeite: lachen_2.mp3
-------------------------------------------------------------
-...
-```
-
-## Projektstruktur
-
-```
-Gelos/
-├── classify_laughter.py    # Hauptskript
-├── requirements.txt         # Python-Abhängigkeiten
-├── .env.example            # Beispiel-Umgebungsvariablen
-├── .env                    # Ihre API-Key-Konfiguration (nicht in Git)
-├── README.md               # Diese Datei
-├── audio_input/            # Ordner für Input-MP3-Dateien
-├── audio_converted/        # Ordner für konvertierte WAV-Dateien
-└── output/                 # Ordner für CSV-Ergebnisse
-```
-
-## API-Kosten
-
-Die Verwendung der GPT-4o-Audio-API verursacht Kosten. Bitte beachten Sie:
-
-- Prüfen Sie die aktuellen Preise auf [OpenAI Pricing](https://openai.com/api/pricing/)
-- Die Audio-API wird nach Tokens und Audio-Sekunden abgerechnet
-- Testen Sie zunächst mit wenigen Dateien, um die Kosten abzuschätzen
-
-## Technische Details
-
-### Audio-Konvertierung
-
-- **Format**: WAV (PCM)
-- **Sample Rate**: 16 kHz
-- **Kanäle**: Mono (1 Kanal)
-- **Tool**: PyDub mit FFmpeg
-
-### KI-Modell
-
-- **Modell**: gpt-4o-audio-preview
-- **Modalitäten**: Text und Audio
-- **Eingabe**: WAV-Audiodatei + strukturierter Prompt
-- **Ausgabe**: JSON mit Kategorie, Confidence und Erklärung
-
-### Klassifizierungskriterien
-
-Das Modell analysiert:
-- Natürlichkeit und Spontaneität der Atmung
-- Variation und Mikrofluktuationen in Tonhöhe und Lautstärke
-- Authentizität der emotionalen Qualität
-- Vorhandensein von Artefakten oder unnatürlichen Mustern
-
-## Fehlerbehebung
-
-### "Kein API-Key gefunden"
-→ Stellen Sie sicher, dass die `.env`-Datei existiert und `OPENAI_API_KEY` gesetzt ist
-
-### "FFmpeg not found"
-→ Installieren Sie FFmpeg (siehe Installation oben)
-
-### "Keine MP3-Dateien gefunden"
-→ Legen Sie MP3-Dateien in den Ordner `audio_input/`
-
-### API-Fehler
-→ Prüfen Sie Ihr OpenAI-Konto auf ausreichendes Guthaben  
-→ Stellen Sie sicher, dass Ihr API-Key gültig ist  
-→ Überprüfen Sie Ihre Internetverbindung
-
-## Lizenz
-
-Dieses Projekt ist Open Source. Bitte beachten Sie die OpenAI [Terms of Use](https://openai.com/policies/terms-of-use) bei der Verwendung der API.
-
-## Kontakt & Support
-
-Bei Fragen oder Problemen:
-- Prüfen Sie die [OpenAI API-Dokumentation](https://platform.openai.com/docs)
-- Überprüfen Sie die Issue-Liste dieses Repositories
+| In the paper | Where to find the results |
+|---|---|
+| Table 1 | [Listener votes and posterior summaries by clip](outputs/analysis/file_classification_bayes.csv) |
+| Table 2 and Figure 1 | [Model performance](outputs/analysis/model_level_metrics.csv) and [confusion matrices](outputs/analysis/confusion_matrices_grid_rowpct.svg) |
+| Table 3 | [Five-fold acoustic baseline](outputs/analysis/acoustic_baseline_logreg_summary.csv) |
+| Table 4 | [Permutation tests for balanced accuracy](outputs/analysis/balanced_accuracy_permutation_test.csv) |
+| Table 5 | [Performance across five runs](outputs/reruns/analysis/rerun_metrics_summary.csv) and [clips whose predictions changed](outputs/reruns/analysis/rerun_instability_appendix.csv) |
+| Table 6 | [Pitch-related errors, raw and Holm-adjusted p-values, and Cohen’s d](outputs/analysis/table6_pitch_error_correlates.csv) |
+| Figures 2 and 3 | [Acoustic correlates of errors](outputs/analysis/acoustic_error_heatmap.svg) and [pitch by speaker sex](outputs/analysis/acoustic_f0_by_sex.svg) |
 
 ---
 
-**Hinweis**: Dieses Projekt verwendet die GPT-4o-Audio-API, die sich noch in der Preview-Phase befinden kann. Die API-Spezifikationen können sich ändern.
+## Overview
+
+This repository contains the code, data artifacts, and analysis needed to reproduce the results reported in the paper. The work consists of three stages:
+
+1. **Dataset curation** -- A reproducible pipeline that selects 200 quality-filtered laughter audio clips from a large corpus and organises them into four balanced sets (50 files each, 25 male + 25 female speakers).
+
+2. **Listener reference labels.** A clip receives a label when the posterior probability of a listener majority for either response reaches 95% under a Jeffreys prior. Of the 200 clips, 57 were labelled authentic, 74 non-authentic, and 69 unclear.
+
+3. **Model evaluation.** Six multimodal models from OpenAI and Google classify the 131 clear clips. Balanced accuracy measures agreement with the listener reference labels. The analysis also reports class-specific metrics, confusion matrices, and permutation tests with Holm correction.
+
+---
+
+## Repository Structure
+
+```
+gelos/
+├── scripts/
+│   ├── dataset/
+│   │   ├── ingest_meta.py              # Scan WAV corpus → files.csv
+│   │   └── curate_sets.py              # Quality-filter + balanced sets
+│   ├── ground_truth/
+│   │   └── bayesian_labels.py          # Bayesian A/B labels from annotations
+│   ├── classification/
+│   │   └── classify_laughter.py        # Paper classifier (OpenAI / Gemini)
+│   └── analysis/                       # Acoustic baseline, error analysis, reruns
+│
+├── data/
+│   ├── raw/meta/all_meta.csv           # Speaker metadata
+│   └── interim/
+│       ├── subsample.csv               # 200-file subsample with audio features
+│       └── sets.csv                    # Final set assignments (4 × 50 files)
+│
+├── outputs/
+│   ├── classify_input/                 # 131 MP3s sorted into A/ and B/
+│   ├── classification/                 # Raw LLM predictions (one CSV per model)
+│   ├── reruns/                         # Five runs for one model per provider
+│   └── analysis/
+│       ├── analysis_pipeline.ipynb     # Main analysis (paper figures & tables)
+│       ├── file_classification_bayes.csv
+│       ├── llm_vs_groundtruth_wide.csv
+│       ├── accuracy_permutation_test.csv
+│       ├── balanced_accuracy_permutation_test.csv
+│       ├── table6_pitch_error_correlates.csv
+│       └── confusion_matrices_grid_rowpct.svg
+│
+├── Makefile
+├── requirements.txt
+└── .gitignore
+```
+
+---
+
+## Reproducing Results
+
+### Prerequisites
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+
+# ffmpeg is needed for MP3 conversion
+brew install ffmpeg          # macOS
+# apt-get install ffmpeg     # Linux
+```
+
+Convenience commands via Makefile:
+
+```bash
+make dataset          # ingest + curate sets
+make ground-truth     # Bayesian labels
+make classify-all     # all 6 LLMs
+make all              # everything above
+```
+
+### 1. Dataset Curation
+
+The evaluation set contains 57 clips listeners judged authentic and 74 they judged non-authentic. The clips were selected from VocalSound and converted from WAV to MP3 for playback and model inference. To repeat the selection, download the 16 kHz [VocalSound corpus](https://github.com/YuanGongND/vocalsound#download-vocalsound), place the laughter WAV files in `data/raw/laughter_only/` and run:
+
+```bash
+python scripts/dataset/ingest_meta.py \
+    --input-dir data/raw/laughter_only \
+    --meta      data/raw/meta/all_meta.csv \
+    --out       data/interim/files.csv
+
+python scripts/dataset/curate_sets.py
+```
+
+This creates four balanced sets of 50 MP3 files each, applying quality filters (duration, SNR, effective span) and replacing 11 manually flagged problematic files. All parameters default to the values used in the paper.
+
+### 2. Listener reference labels
+
+The release includes aggregate vote counts and reference labels. Repeating the aggregation from individual responses requires the study annotation spreadsheet at `data/raw/annotations/laughter_cleaned_all.xlsx`.
+
+```bash
+python scripts/ground_truth/bayesian_labels.py
+```
+
+The script reports a posterior probability and a 95% credible interval for each clip. It assigns A (authentic) or B (non-authentic) at the 95% posterior-certainty threshold and marks the remaining clips as unclear.
+
+### 3. LLM Classification
+
+Set your API keys in a `.env` file at the repository root:
+
+```
+OPENAI_API_KEY=sk-...
+GEMINI_API_KEY=...
+```
+
+Then run classification for each model:
+
+```bash
+# OpenAI
+python scripts/classification/classify_laughter.py --provider openai --model gpt-4o-audio-preview
+python scripts/classification/classify_laughter.py --provider openai --model gpt-audio
+python scripts/classification/classify_laughter.py --provider openai --model gpt-audio-mini
+
+# Gemini
+python scripts/classification/classify_laughter.py --provider gemini --model gemini-2.5-pro
+python scripts/classification/classify_laughter.py --provider gemini --model gemini-3-flash-preview
+python scripts/classification/classify_laughter.py --provider gemini --model gemini-3-pro-preview
+```
+
+The six primary runs are saved under their model names in `outputs/classification/`. New API runs write timestamped CSVs by default. The paper uses the classifier under `scripts/classification/`. The root-level `classify_laughter.py` is the earlier three-category prototype.
+
+### 4. Analysis
+
+`make analysis` executes the [analysis notebook](outputs/analysis/analysis_pipeline.ipynb) and refreshes Tables 2, 4 and 6 and Figure 1. Table 6 uses the [60 saved Mann–Whitney tests](outputs/analysis/acoustic_error_by_model.csv). With the full study dependencies installed, `python scripts/analysis/acoustic_error_analysis.py` regenerates those tests and the acoustic baseline from the saved features.
+
+### Run-to-run stability
+
+The study evaluated `gpt-audio` and `gemini-2.5-pro` five times each at temperature zero. For each model, run 1 is the same prediction file used for the primary comparison. Across the five runs, 12 of 131 clips changed label at least once for `gpt-audio` and 29 for `gemini-2.5-pro`. Run `python scripts/analysis/rerun_reproducibility_analysis.py` with the full study dependencies to regenerate the [stability results](outputs/reruns/analysis/) from the saved predictions.
+
+---
+
+## Key Parameters
+
+| Parameter | Value | Description |
+|---|---|---|
+| `--seed` | 67 | Random seed for sampling and set splitting |
+| `--replacement-seed` | 8050 | Random seed for QA replacement selection |
+| `--min-duration` | 4.0 s | Minimum clip duration |
+| `--max-duration` | 8.0 s | Maximum clip duration |
+| `--min-snr-db` | 5.0 dB | Minimum signal-to-noise ratio |
+| Bayesian prior | Beta(0.5, 0.5) | Jeffreys prior for authenticity probability |
+| Label threshold | 95% | Minimum posterior probability of a majority for the assigned label |
+| LLM temperature | 0.0 | Requested for all six models, with observed variation across repeated calls |
+
+---
+
+## Citation
+
+Sahan Hatemo, Katharina Kühne, and Oliver Bendel. “Reading Between the Laughs: A Human-Referenced Audio Evaluation of MLLMs for Social Robotics.” In *Social Robotics + Art*, ICSR + Art 2026, Proceedings, Part I, vol. 16771. Springer, 2027.
+[Chapter DOI](https://doi.org/10.1007/978-981-92-6788-0_36) · [Springer proceedings](https://link.springer.com/book/9789819267873)
+
+```bibtex
+@inproceedings{hatemo2027reading,
+  author    = {Hatemo, Sahan and Kühne, Katharina and Bendel, Oliver},
+  title     = {Reading Between the Laughs: A Human-Referenced Audio Evaluation
+               of {MLLMs} for Social Robotics},
+  booktitle = {Social Robotics + Art},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {16771},
+  publisher = {Springer},
+  address   = {Singapore},
+  year      = {2027},
+  doi       = {10.1007/978-981-92-6788-0_36}
+}
+```
+
+---
+
+## License
+
+The project code is available under the [MIT License](LICENSE).
+
+The evaluation clips and original speaker metadata come from VocalSound by Yuan Gong, Jin Yu, and James Glass. We selected the laughter recordings, assigned study filenames, and converted them from WAV to MP3. The clips and source metadata are distributed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). [VocalSound dataset and citation](https://github.com/YuanGongND/vocalsound)

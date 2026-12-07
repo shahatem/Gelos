@@ -1,0 +1,6 @@
+run,ranking_by_balanced_accuracy,gpt_balanced_accuracy,gemini_balanced_accuracy,delta_balanced_accuracy_gemini_minus_gpt,ranking_identical_all_runs
+1,gemini-2.5-pro > gpt-audio,0.6541014698909435,0.7246325272641062,0.07053105737316268,True
+2,gemini-2.5-pro > gpt-audio,0.6270744428639166,0.7023470839260313,0.07527264106211473,True
+3,gemini-2.5-pro > gpt-audio,0.6290896159317212,0.7070886676149835,0.07799905168326227,True
+4,gemini-2.5-pro > gpt-audio,0.6290896159317212,0.7158605974395448,0.08677098150782359,True
+5,gemini-2.5-pro > gpt-audio,0.662873399715505,0.7178757705073495,0.05500237079184456,True

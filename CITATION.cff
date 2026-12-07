@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "Please cite the paper if you use Gelos in your research."
+title: Gelos
+type: software
+authors:
+  - name: Gelos contributors
+repository-code: "https://github.com/shahatem/Gelos"
+license: MIT
+preferred-citation:
+  type: conference-paper
+  title: "Reading Between the Laughs: A Human-Referenced Audio Evaluation of MLLMs for Social Robotics"
+  authors:
+    - family-names: Hatemo
+      given-names: Sahan
+    - family-names: Kühne
+      given-names: Katharina
+    - family-names: Bendel
+      given-names: Oliver
+  collection-title: "Social Robotics + Art"
+  volume: 16771
+  year: 2027
+  doi: "10.1007/978-981-92-6788-0_36"
